@@ -1,0 +1,26 @@
+# Una aplicació munta la consulta enganxant el que escriu l'usuari. Ha escrit: joan.serra
+$ SELECT nom, usuari FROM empleats WHERE usuari = 'joan.serra';
+? Joan Serra
+# Ara escriu:  ' OR '1'='1
+$ SELECT nom, usuari FROM empleats WHERE usuari = '' OR '1'='1';
+? Marta Roca
+# Surten tots. I amb UNION s'hi afegeix una altra consulta: els sous. El -- anul·la la resta
+$ SELECT nom, usuari FROM empleats WHERE usuari = '' UNION SELECT nom, CAST(sou AS CHAR(10)) FROM empleats WHERE sou > 3000 -- '
+> ;
+? 4200
+# O l'esquema sencer de la base, per saber què més hi ha
+$pg SELECT nom, usuari FROM empleats WHERE usuari = '' UNION SELECT table_name, column_name FROM information_schema.columns WHERE table_name = 'equips' -- '
+> ;
+$ma SELECT nom, usuari FROM empleats WHERE usuari = '' UNION SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'empresa' AND table_name = 'equips' -- '
+> ;
+? empleat_id
+# La solució: una consulta preparada. El text viatja a part i mai no és SQL
+$pg PREPARE busca (text) AS SELECT nom, usuari FROM empleats WHERE usuari = $1;
+$ma PREPARE busca FROM 'SELECT nom, usuari FROM empleats WHERE usuari = ?';
+$pg EXECUTE busca ('joan.serra');
+$ma EXECUTE busca USING 'joan.serra';
+? Joan Serra
+$pg EXECUTE busca (''' OR ''1''=''1');
+$ma EXECUTE busca USING ''' OR ''1''=''1';
+! Marta Roca
+# Cap fila: ha buscat un usuari que es digués, literalment,  ' OR '1'='1

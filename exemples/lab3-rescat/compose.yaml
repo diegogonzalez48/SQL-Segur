@@ -1,0 +1,29 @@
+# Laboratori 3: PostgreSQL que arxiva tot el que passa, i un segon servidor on restaurar.
+name: sql-segur-lab3
+
+x-bd: &bd
+  image: postgres:18
+  environment: { POSTGRES_DB: empresa, POSTGRES_HOST_AUTH_METHOD: trust }    # sense cap port obert: només s'hi entra amb «exec»
+  network_mode: none
+
+services:
+  permisos:                                   # els volums neixen de root: es donen a postgres
+    <<: *bd
+    entrypoint: ["chown", "postgres:postgres", "/arxiu", "/copies"]
+    volumes: ["arxiu:/arxiu", "copies:/copies"]
+  bd:
+    <<: *bd
+    depends_on: { permisos: { condition: service_completed_successfully } }
+    command: >
+      postgres -c wal_level=replica -c archive_mode=on
+      -c "archive_command=test ! -f /arxiu/%f && cp %p /arxiu/%f"
+    volumes: ["dades:/var/lib/postgresql", "arxiu:/arxiu", "copies:/copies", "../base:/base:ro"]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "empresa"], interval: 2s, retries: 30 }
+  rescat:                                     # només s'engega quan cal:  docker compose up -d rescat
+    <<: *bd
+    profiles: [rescat]
+    command: postgres
+    volumes: ["rescat:/var/lib/postgresql", "arxiu:/arxiu:ro", "copies:/copies:ro"]
+    healthcheck: { test: ["CMD-SHELL", "psql -U postgres -d empresa -Atc 'SELECT NOT pg_is_in_recovery()' | grep -qx t"], interval: 2s, retries: 30 }
+
+volumes: { dades: {}, arxiu: {}, copies: {}, rescat: {} }

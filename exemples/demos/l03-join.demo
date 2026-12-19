@@ -1,0 +1,16 @@
+# Unir taules: cada empleat amb el nom del seu departament
+$ SELECT e.nom, d.nom AS departament FROM empleats e JOIN departaments d ON d.id = e.departament_id ORDER BY e.id;
+? Marta Roca
+! Iker Soto
+# L'Iker ha desaparegut: no té departament. LEFT JOIN conserva tots els empleats
+$ SELECT e.nom, d.nom AS departament FROM empleats e LEFT JOIN departaments d ON d.id = e.departament_id ORDER BY e.id;
+? Iker Soto
+# I per trobar el que NO té parella: departaments sense ningú
+$ SELECT d.nom FROM departaments d LEFT JOIN empleats e ON e.departament_id = d.id WHERE e.id IS NULL;
+? Recerca
+# Una taula amb ella mateixa: qui mana a qui
+$ SELECT e.nom AS empleat, c.nom AS cap FROM empleats e JOIN empleats c ON c.id = e.cap_id WHERE c.usuari = 'anna.puig';
+? Pere Vila
+# Si oblides la condició, surten totes les combinacions: 10 × 5
+$ SELECT COUNT(*) AS files FROM empleats, departaments;
+? 50

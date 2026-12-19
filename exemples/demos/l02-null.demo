@@ -1,0 +1,23 @@
+# NULL vol dir «no se sap». Qui no té departament?
+$ SELECT nom FROM empleats WHERE departament_id = NULL;
+! Iker Soto
+# Cap resultat! NULL no és igual a res, ni a NULL
+$ SELECT nom FROM empleats WHERE departament_id IS NULL;
+? Iker Soto
+# I qui NO és del departament 2? Fixa't en qui falta
+$ SELECT nom, departament_id FROM empleats WHERE departament_id <> 2 ORDER BY id;
+! Iker Soto
+$ SELECT nom, departament_id FROM empleats WHERE departament_id <> 2 OR departament_id IS NULL ORDER BY id;
+? Iker Soto
+# Un valor per defecte
+$ SELECT nom, COALESCE(cap_id, 0) AS cap FROM empleats WHERE id <= 2;
+# La trampa més cara: NOT IN amb un NULL a la llista
+$ SELECT nom FROM empleats WHERE id NOT IN (SELECT cap_id FROM empleats);
+! Oriol Mas
+# Cap fila. NOT EXISTS ho fa bé
+$ SELECT nom FROM empleats e WHERE NOT EXISTS (SELECT 1 FROM empleats s WHERE s.cap_id = e.id) ORDER BY nom;
+? Oriol Mas
+# Dates: quants dies fa que es va obrir cada tiquet pendent?
+$pg SELECT id, DATE '2026-12-19' - creat_el::date AS dies FROM tiquets WHERE tancat_el IS NULL ORDER BY dies DESC;
+$ma SELECT id, DATEDIFF('2026-12-19', creat_el) AS dies FROM tiquets WHERE tancat_el IS NULL ORDER BY dies DESC;
+? 18

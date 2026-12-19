@@ -1,0 +1,37 @@
+# Laboratori 4: una base de dades pròpia i les dues versions de l'aplicació. Només des d'aquest equip.
+name: sql-segur-lab4
+
+x-app: &app
+  build: .
+  environment: { BD_HOST: bd, ESCOLTA: 0.0.0.0 }
+  networks: [lab]
+  depends_on: { bd: { condition: service_healthy } }
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  bd:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: empresa
+      POSTGRES_HOST_AUTH_METHOD: trust      # només perquè la xarxa del laboratori és tancada
+    networks: [lab]
+    volumes:
+      - ../base/esquema.sql:/docker-entrypoint-initdb.d/1-esquema.sql:ro
+      - ../base/dades.sql:/docker-entrypoint-initdb.d/2-dades.sql:ro
+      - ./prepara.sql:/docker-entrypoint-initdb.d/3-prepara.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "empresa"]
+      interval: 3s
+      retries: 20
+  vulnerable:
+    <<: *app
+    command: python vulnerable.py
+    ports: ["127.0.0.1:8081:8081"]
+  segur:
+    <<: *app
+    command: python segur.py
+    ports: ["127.0.0.1:8082:8082"]
+
+networks:
+  lab: {}

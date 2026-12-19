@@ -1,0 +1,23 @@
+# Un rol per feina, i les persones dins del rol
+$ CREATE ROLE suport;
+$ GRANT SELECT, INSERT, UPDATE ON tiquets TO suport;
+#pg Dels empleats, només dues columnes: el sou no els cal
+#ma Dels empleats, només dues columnes: el sou no els cal
+$ GRANT SELECT (id, nom) ON empleats TO suport;
+$pg CREATE ROLE pere LOGIN PASSWORD 'demo-Curs-2026' CONNECTION LIMIT 5;
+$ma CREATE USER pere IDENTIFIED BY 'demo-Curs-2026' WITH MAX_USER_CONNECTIONS 5;
+$ GRANT suport TO pere;
+$ma SET DEFAULT ROLE suport FOR pere;
+# Ara entra en Pere
+$ [pere] SELECT t.id, e.nom, t.assumpte FROM tiquets t JOIN empleats e ON e.id = t.empleat_id WHERE t.prioritat = 5;
+? Clara Font
+$ [pere] SELECT nom, sou FROM empleats;
+? denied
+$ [pere] DELETE FROM tiquets;
+? denied
+$ [pere] SELECT * FROM accessos;
+? denied
+# Tot el que no s'ha concedit, està prohibit. I si canvia de feina, es treu del rol
+$ REVOKE suport FROM pere;
+$pg [pere] SELECT COUNT(*) FROM tiquets;
+?pg denied

@@ -1,0 +1,32 @@
+# Abans de modificar, mira què tocaràs: el mateix WHERE, amb SELECT
+$ SELECT COUNT(*) FROM tiquets WHERE estat = 'obert' AND prioritat = 1;
+? 1
+# Una transacció és tot o res, i es pot desfer
+$ BEGIN;
+$ DELETE FROM tiquets;
+$ SELECT COUNT(*) AS queden FROM tiquets;
+? 0
+$ ROLLBACK;
+$ SELECT COUNT(*) AS queden FROM tiquets;
+? 9
+# Uf! Sense BEGIN, aquell DELETE sense WHERE hauria estat definitiu
+# Moure pressupost: dues ordres que han d'anar juntes
+$ BEGIN;
+$ UPDATE departaments SET pressupost = pressupost - 5000 WHERE nom = 'Vendes';
+$ UPDATE departaments SET pressupost = pressupost + 5000 WHERE nom = 'Suport';
+$ COMMIT;
+$ SELECT nom, pressupost FROM departaments WHERE nom IN ('Vendes', 'Suport');
+? 40000.00
+? 35000.00
+# Dues persones alhora: la sessió «a» toca una fila i encara no confirma
+$ [a] BEGIN;
+$ [a] UPDATE departaments SET pressupost = 1 WHERE id = 5;
+$ [b] SELECT pressupost FROM departaments WHERE id = 5;
+? 20000.00
+# «b» encara veu el valor antic. Si vol canviar la mateixa fila, ha d'esperar
+$ [b] & UPDATE departaments SET pressupost = 2 WHERE id = 5;
+? esperant
+$ [a] COMMIT;
+$ [b] .
+$ [b] SELECT pressupost FROM departaments WHERE id = 5;
+? 2.00

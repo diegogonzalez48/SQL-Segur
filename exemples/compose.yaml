@@ -1,0 +1,40 @@
+# Laboratori de SQL: PostgreSQL 18 i MariaDB 11.8 LTS. Només s'hi pot entrar des d'aquest equip.
+#   docker compose up -d --wait     engega
+#   docker compose down -v          ho esborra tot, dades incloses
+name: sql-segur
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/clau_admin
+      POSTGRES_DB: empresa
+      TZ: Europe/Madrid
+    secrets: [clau_admin]
+    ports: ["127.0.0.1:5432:5432"]          # sense «127.0.0.1:» quedaria obert a tota la xarxa
+    volumes: ["./base:/base:ro"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "empresa"]
+      interval: 3s
+      retries: 20
+
+  mariadb:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/clau_admin
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_DATABASE: empresa
+      TZ: Europe/Madrid
+    secrets: [clau_admin]
+    ports: ["127.0.0.1:3306:3306"]
+    volumes: ["./base:/base:ro"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 30
+
+secrets:
+  clau_admin:
+    file: ./clau_admin.txt

@@ -1,0 +1,36 @@
+-- Qui ha canviat aquest sou? Sense auditoria, no hi ha resposta
+admin@empresa> CREATE TABLE auditoria (
+     >   id INTEGER AUTO_INCREMENT PRIMARY KEY, moment DATETIME NOT NULL DEFAULT NOW(),
+     >   qui VARCHAR(100) NOT NULL, empleat_id INTEGER NOT NULL, abans NUMERIC(8,2), despres NUMERIC(8,2));
+
+-- Un disparador ho apunta sol, encara que el canvi no vingui de l'aplicació
+admin@empresa> DELIMITER //
+     > CREATE TRIGGER sou_canviat AFTER UPDATE ON empleats FOR EACH ROW
+     > BEGIN
+     >   IF OLD.sou <> NEW.sou THEN
+     >     INSERT INTO auditoria (qui, empleat_id, abans, despres) VALUES (SESSION_USER(), OLD.id, OLD.sou, NEW.sou);
+     >   END IF;
+     > END//
+     > DELIMITER ;
+admin@empresa> CREATE USER rrhh IDENTIFIED BY 'demo-Curs-2026'; GRANT SELECT, UPDATE ON empleats TO rrhh;
+rrhh@empresa> UPDATE empleats SET sou = 5000 WHERE usuari = 'oriol.mas';
+admin@empresa> SELECT qui, empleat_id, abans, despres FROM auditoria;
++--------+------------+---------+---------+
+| qui    | empleat_id | abans   | despres |
++--------+------------+---------+---------+
+| rrhh@% |          8 | 1750.00 | 5000.00 |
++--------+------------+---------+---------+
+
+-- I qui ha fet el canvi no pot esborrar el rastre
+rrhh@empresa> DELETE FROM auditoria;
+ERROR 1142 (42000): DELETE command denied to user 'rrhh'@'localhost' for table `empresa`.`auditoria`
+
+-- Dades personals: per a proves, ensenyar el mínim
+admin@empresa> SELECT id, CONCAT(LEFT(usuari, 2), '***') AS usuari, ROUND(sou, -3) AS sou_aproximat FROM empleats LIMIT 3;
++----+--------+---------------+
+| id | usuari | sou_aproximat |
++----+--------+---------------+
+|  1 | ma***  |          4000 |
+|  2 | an***  |          3000 |
+|  3 | jo***  |          3000 |
++----+--------+---------------+

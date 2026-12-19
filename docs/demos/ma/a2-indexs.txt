@@ -1,0 +1,41 @@
+-- 200.000 accessos inventats
+admin@empresa> INSERT INTO accessos SELECT 1000 + seq, CONCAT('usuari', seq % 5000), CONCAT('10.0.', seq % 250, '.', seq % 200), '2026-01-01' + INTERVAL seq * 2 MINUTE, IF(seq % 50 = 0, 'error', 'ok') FROM seq_1_to_200000;
+admin@empresa> ANALYZE TABLE accessos;
++------------------+---------+----------+----------+
+| Table            | Op      | Msg_type | Msg_text |
++------------------+---------+----------+----------+
+| empresa.accessos | analyze | status   | OK       |
++------------------+---------+----------+----------+
+
+-- Com busca un usuari? EXPLAIN ho ensenya sense executar-ho
+admin@empresa> EXPLAIN SELECT * FROM accessos WHERE usuari = 'usuari42';
++------+-------------+----------+------+---------------+------+---------+------+--------+-------------+
+| id   | select_type | table    | type | possible_keys | key  | key_len | ref  | rows   | Extra       |
++------+-------------+----------+------+---------------+------+---------+------+--------+-------------+
+|    1 | SIMPLE      | accessos | ALL  | NULL          | NULL | NULL    | NULL | 199996 | Using where |
++------+-------------+----------+------+---------------+------+---------+------+--------+-------------+
+
+-- Llegeix tota la taula. Amb un índex, hi va directe
+admin@empresa> CREATE INDEX accessos_usuari ON accessos (usuari, moment);
+admin@empresa> EXPLAIN SELECT * FROM accessos WHERE usuari = 'usuari42';
++------+-------------+----------+------+-----------------+-----------------+---------+-------+------+-----------------------+
+| id   | select_type | table    | type | possible_keys   | key             | key_len | ref   | rows | Extra                 |
++------+-------------+----------+------+-----------------+-----------------+---------+-------+------+-----------------------+
+|    1 | SIMPLE      | accessos | ref  | accessos_usuari | accessos_usuari | 122     | const | 40   | Using index condition |
++------+-------------+----------+------+-----------------+-----------------+---------+-------+------+-----------------------+
+
+-- Però si la columna va dins d'una funció, l'índex no serveix
+admin@empresa> EXPLAIN SELECT * FROM accessos WHERE upper(usuari) = 'USUARI42';
++------+-------------+----------+------+---------------+------+---------+------+--------+-------------+
+| id   | select_type | table    | type | possible_keys | key  | key_len | ref  | rows   | Extra       |
++------+-------------+----------+------+---------------+------+---------+------+--------+-------------+
+|    1 | SIMPLE      | accessos | ALL  | NULL          | NULL | NULL    | NULL | 199582 | Using where |
++------+-------------+----------+------+---------------+------+---------+------+--------+-------------+
+
+-- Ni tampoc si el patró comença per %
+admin@empresa> EXPLAIN SELECT * FROM accessos WHERE usuari LIKE '%42';
++------+-------------+----------+------+---------------+------+---------+------+--------+-------------+
+| id   | select_type | table    | type | possible_keys | key  | key_len | ref  | rows   | Extra       |
++------+-------------+----------+------+---------------+------+---------+------+--------+-------------+
+|    1 | SIMPLE      | accessos | ALL  | NULL          | NULL | NULL    | NULL | 199582 | Using where |
++------+-------------+----------+------+---------------+------+---------+------+--------+-------------+

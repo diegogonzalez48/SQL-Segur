@@ -1,0 +1,32 @@
+-- Una taula sense regles ho accepta tot
+admin@empresa> CREATE TABLE reserves_dolenta (usuari VARCHAR(30), sala VARCHAR(10), inici TIMESTAMP, fi TIMESTAMP);
+admin@empresa> INSERT INTO reserves_dolenta VALUES ('ningú', NULL, '2026-12-20 12:00:00', '2026-12-20 10:00:00');
+admin@empresa> SELECT * FROM reserves_dolenta;
++--------+------+---------------------+---------------------+
+| usuari | sala | inici               | fi                  |
++--------+------+---------------------+---------------------+
+| ningú  | NULL | 2026-12-20 12:00:00 | 2026-12-20 10:00:00 |
++--------+------+---------------------+---------------------+
+
+-- Un usuari que no existeix, cap sala, i acaba abans de començar. Amb regles:
+admin@empresa> CREATE TABLE reserves (
+     >   id         INTEGER AUTO_INCREMENT PRIMARY KEY,
+     >   empleat_id INTEGER NOT NULL,
+     >   sala       VARCHAR(10) NOT NULL,
+     >   inici      DATETIME NOT NULL,
+     >   fi         DATETIME NOT NULL,
+     >   CONSTRAINT fi_despres CHECK (fi > inici),
+     >   CONSTRAINT una_per_hora UNIQUE (sala, inici),
+     >   FOREIGN KEY (empleat_id) REFERENCES empleats (id)
+     > );
+admin@empresa> INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (2, 'S1', '2026-12-20 10:00:00', '2026-12-20 11:00:00');
+admin@empresa> INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (99, 'S1', '2026-12-20 12:00:00', '2026-12-20 13:00:00');
+ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`empresa`.`reserves`, CONSTRAINT `reserves_ibfk_1` FOREIGN KEY (`empleat_id`) REFERENCES `empleats` (`id`))
+admin@empresa> INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (2, 'S1', '2026-12-20 12:00:00', '2026-12-20 10:00:00');
+ERROR 4025 (23000): CONSTRAINT `fi_despres` failed for `empresa`.`reserves`
+admin@empresa> INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (3, 'S1', '2026-12-20 10:00:00', '2026-12-20 10:30:00');
+ERROR 1062 (23000): Duplicate entry 'S1-2026-12-20 10:00:00' for key 'una_per_hora'
+
+-- I no es pot esborrar un empleat que té reserves
+admin@empresa> DELETE FROM empleats WHERE id = 2;
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`empresa`.`empleats`, CONSTRAINT `empleats_ibfk_2` FOREIGN KEY (`cap_id`) REFERENCES `empleats` (`id`))

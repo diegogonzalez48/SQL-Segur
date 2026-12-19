@@ -1,0 +1,27 @@
+-- Un rol per feina, i les persones dins del rol
+admin@empresa> CREATE ROLE suport;
+admin@empresa> GRANT SELECT, INSERT, UPDATE ON tiquets TO suport;
+
+-- Dels empleats, només dues columnes: el sou no els cal
+admin@empresa> GRANT SELECT (id, nom) ON empleats TO suport;
+admin@empresa> CREATE USER pere IDENTIFIED BY 'demo-Curs-2026' WITH MAX_USER_CONNECTIONS 5;
+admin@empresa> GRANT suport TO pere;
+admin@empresa> SET DEFAULT ROLE suport FOR pere;
+
+-- Ara entra en Pere
+pere@empresa> SELECT t.id, e.nom, t.assumpte FROM tiquets t JOIN empleats e ON e.id = t.empleat_id WHERE t.prioritat = 5;
++----+------------+-----------------------------+
+| id | nom        | assumpte                    |
++----+------------+-----------------------------+
+|  3 | Clara Font | El portàtil no arrenca      |
+|  4 | Joan Serra | Correu sospitós amb adjunt  |
++----+------------+-----------------------------+
+pere@empresa> SELECT nom, sou FROM empleats;
+ERROR 1143 (42000): SELECT command denied to user 'pere'@'localhost' for column 'sou' in table 'empleats'
+pere@empresa> DELETE FROM tiquets;
+ERROR 1142 (42000): DELETE command denied to user 'pere'@'localhost' for table `empresa`.`tiquets`
+pere@empresa> SELECT * FROM accessos;
+ERROR 1142 (42000): SELECT command denied to user 'pere'@'localhost' for table `empresa`.`accessos`
+
+-- Tot el que no s'ha concedit, està prohibit. I si canvia de feina, es treu del rol
+admin@empresa> REVOKE suport FROM pere;

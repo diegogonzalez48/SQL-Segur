@@ -1,0 +1,21 @@
+# 200.000 accessos inventats
+$pg INSERT INTO accessos SELECT 1000 + n, 'usuari' || n % 5000, '10.0.' || n % 250 || '.' || n % 200, TIMESTAMP '2026-01-01' + n * INTERVAL '2 minutes', CASE WHEN n % 50 = 0 THEN 'error' ELSE 'ok' END FROM generate_series(1, 200000) n;
+$ma INSERT INTO accessos SELECT 1000 + seq, CONCAT('usuari', seq % 5000), CONCAT('10.0.', seq % 250, '.', seq % 200), '2026-01-01' + INTERVAL seq * 2 MINUTE, IF(seq % 50 = 0, 'error', 'ok') FROM seq_1_to_200000;
+$pg VACUUM ANALYZE accessos;
+$ma ANALYZE TABLE accessos;
+# Com busca un usuari? EXPLAIN ho ensenya sense executar-ho
+$ EXPLAIN SELECT * FROM accessos WHERE usuari = 'usuari42';
+?pg Seq Scan
+?ma ALL
+# Llegeix tota la taula. Amb un índex, hi va directe
+$ CREATE INDEX accessos_usuari ON accessos (usuari, moment);
+$ EXPLAIN SELECT * FROM accessos WHERE usuari = 'usuari42';
+? accessos_usuari
+# Però si la columna va dins d'una funció, l'índex no serveix
+$ EXPLAIN SELECT * FROM accessos WHERE upper(usuari) = 'USUARI42';
+?pg Seq Scan
+?ma ALL
+# Ni tampoc si el patró comença per %
+$ EXPLAIN SELECT * FROM accessos WHERE usuari LIKE '%42';
+?pg Seq Scan
+?ma ALL

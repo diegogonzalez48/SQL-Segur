@@ -1,0 +1,62 @@
+-- Abans de modificar, mira què tocaràs: el mateix WHERE, amb SELECT
+admin@empresa> SELECT COUNT(*) FROM tiquets WHERE estat = 'obert' AND prioritat = 1;
++----------+
+| COUNT(*) |
++----------+
+|        1 |
++----------+
+
+-- Una transacció és tot o res, i es pot desfer
+admin@empresa> BEGIN;
+admin@empresa> DELETE FROM tiquets;
+admin@empresa> SELECT COUNT(*) AS queden FROM tiquets;
++--------+
+| queden |
++--------+
+|      0 |
++--------+
+admin@empresa> ROLLBACK;
+admin@empresa> SELECT COUNT(*) AS queden FROM tiquets;
++--------+
+| queden |
++--------+
+|      9 |
++--------+
+
+-- Uf! Sense BEGIN, aquell DELETE sense WHERE hauria estat definitiu
+
+-- Moure pressupost: dues ordres que han d'anar juntes
+admin@empresa> BEGIN;
+admin@empresa> UPDATE departaments SET pressupost = pressupost - 5000 WHERE nom = 'Vendes';
+admin@empresa> UPDATE departaments SET pressupost = pressupost + 5000 WHERE nom = 'Suport';
+admin@empresa> COMMIT;
+admin@empresa> SELECT nom, pressupost FROM departaments WHERE nom IN ('Vendes', 'Suport');
++--------+------------+
+| nom    | pressupost |
++--------+------------+
+| Suport |   35000.00 |
+| Vendes |   40000.00 |
++--------+------------+
+
+-- Dues persones alhora: la sessió «a» toca una fila i encara no confirma
+a@empresa> BEGIN;
+a@empresa> UPDATE departaments SET pressupost = 1 WHERE id = 5;
+b@empresa> SELECT pressupost FROM departaments WHERE id = 5;
++------------+
+| pressupost |
++------------+
+|   20000.00 |
++------------+
+
+-- «b» encara veu el valor antic. Si vol canviar la mateixa fila, ha d'esperar
+b@empresa> UPDATE departaments SET pressupost = 2 WHERE id = 5;
+(la sessió b es queda esperant…)
+a@empresa> COMMIT;
+
+(la sessió b continua)
+b@empresa> SELECT pressupost FROM departaments WHERE id = 5;
++------------+
+| pressupost |
++------------+
+|       2.00 |
++------------+

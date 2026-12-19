@@ -1,0 +1,18 @@
+# El mateix llenguatge, dos motors
+$ SELECT version();
+?pg PostgreSQL 18
+?ma 11.8
+# Ajuntar textos: l'estàndard és ||, però a MariaDB vol dir OR
+$ SELECT 'Hola, ' || 'Anna' AS salutacio;
+?pg Hola, Anna
+!ma Hola, Anna
+$ SELECT CONCAT('Hola, ', 'Anna') AS salutacio;
+? Hola, Anna
+# Majúscules: PostgreSQL les distingeix; MariaDB, per defecte, no
+$ SELECT nom FROM empleats WHERE nom = 'ANNA PUIG';
+?ma Anna Puig
+!pg Anna Puig
+# Comparar un text amb un número: un motor protesta i l'altre ho endevina
+$ SELECT nom FROM empleats WHERE usuari = 0 LIMIT 2;
+?pg operator does not exist
+?ma Marta Roca

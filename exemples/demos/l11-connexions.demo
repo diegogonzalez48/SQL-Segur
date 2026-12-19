@@ -1,0 +1,26 @@
+# Com es desen les contrasenyes?
+$pg SHOW password_encryption;
+?pg scram-sha-256
+$pg CREATE ROLE web LOGIN PASSWORD 'demo-Curs-2026' VALID UNTIL '2027-07-01';
+$ma CREATE USER web IDENTIFIED VIA ed25519 USING PASSWORD('demo-Curs-2026') PASSWORD EXPIRE INTERVAL 180 DAY;
+$pg SELECT rolname, left(rolpassword, 30) AS desada FROM pg_authid WHERE rolname = 'web';
+?pg SCRAM-SHA-256$4096
+$ma SELECT user, plugin, LEFT(authentication_string, 20) AS desada FROM mysql.user WHERE user = 'web';
+?ma ed25519
+# Es desa un resum: ni l'administrador pot llegir la contrasenya
+#pg Qui pot entrar, des d'on i com: pg_hba.conf, vist des de SQL
+$pg SELECT type, database, user_name, address, auth_method FROM pg_hba_file_rules ORDER BY rule_number LIMIT 4;
+?pg auth_method
+#ma A MariaDB, l'adreça forma part del compte: aquest només entra des de la xarxa de servidors
+$ma CREATE USER app@'10.10.10.%' IDENTIFIED BY 'demo-Curs-2026' REQUIRE SSL;
+$ma SELECT user, host, ssl_type FROM mysql.user WHERE user = 'app';
+?ma 10.10.10.%
+# Aquesta connexió va xifrada?
+$pg SELECT pid = pg_backend_pid() AS jo, ssl, version, cipher FROM pg_stat_ssl WHERE pid = pg_backend_pid();
+?pg ssl
+$ma SHOW SESSION STATUS LIKE 'Ssl_version';
+?ma Ssl_version
+# Qui hi ha connectat ara mateix?
+$pg SELECT usename, client_addr, state, left(query, 40) AS consulta FROM pg_stat_activity WHERE datname = 'empresa';
+$ma SELECT user, host, command, LEFT(info, 40) AS consulta FROM information_schema.processlist WHERE db = 'empresa';
+? consulta

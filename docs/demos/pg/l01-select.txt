@@ -1,0 +1,57 @@
+-- Quines taules hi ha?
+admin@empresa> \dt
+              List of tables
+ Schema |     Name     | Type  |  Owner   
+--------+--------------+-------+----------
+ public | accessos     | table | postgres
+ public | departaments | table | postgres
+ public | empleats     | table | postgres
+ public | equips       | table | postgres
+ public | tiquets      | table | postgres
+(5 rows)
+
+-- Triar columnes i files
+admin@empresa> SELECT nom, sou FROM empleats WHERE sou > 2500 ORDER BY sou DESC;
+     nom      |   sou   
+--------------+---------
+ Marta Roca   | 4200.00
+ Anna Puig    | 3100.00
+ Joan Serra   | 2900.00
+ Núria Sala   | 2600.00
+ Aisha Benali | 2600.00
+(5 rows)
+
+-- AND va abans que OR: aquesta consulta no fa el que sembla
+admin@empresa> SELECT nom, departament_id, sou FROM empleats WHERE departament_id = 2 OR departament_id = 3 AND sou < 2500;
+     nom      | departament_id |   sou   
+--------------+----------------+---------
+ Anna Puig    |              2 | 3100.00
+ Núria Sala   |              2 | 2600.00
+ Lluís Gil    |              3 | 2000.00
+ Aisha Benali |              2 | 2600.00
+ Clara Font   |              3 | 2000.00
+(5 rows)
+
+-- Amb parèntesis, o millor amb IN, sí
+admin@empresa> SELECT nom, departament_id, sou FROM empleats WHERE departament_id IN (2, 3) AND sou < 2500;
+    nom     | departament_id |   sou   
+------------+----------------+---------
+ Lluís Gil  |              3 | 2000.00
+ Clara Font |              3 | 2000.00
+(2 rows)
+
+-- Buscar textos: % és qualsevol cosa
+admin@empresa> SELECT id, assumpte FROM tiquets WHERE assumpte LIKE '%correu%' OR assumpte LIKE '%Correu%';
+ id |          assumpte          
+----+----------------------------
+  4 | Correu sospitós amb adjunt
+(1 row)
+
+-- Els primers: sense ORDER BY, «els primers» no vol dir res
+admin@empresa> SELECT nom, data_alta FROM empleats ORDER BY data_alta LIMIT 3;
+    nom     | data_alta  
+------------+------------
+ Marta Roca | 2015-03-01
+ Anna Puig  | 2017-09-15
+ Joan Serra | 2018-01-10
+(3 rows)

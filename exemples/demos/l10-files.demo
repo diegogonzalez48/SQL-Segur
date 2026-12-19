@@ -1,0 +1,32 @@
+# Cada persona ha de veure només els seus tiquets. Amb una vista:
+$pg CREATE ROLE "joan" LOGIN PASSWORD 'demo-Curs-2026'; CREATE ROLE "clara" LOGIN PASSWORD 'demo-Curs-2026';
+$ma CREATE USER joan IDENTIFIED BY 'demo-Curs-2026'; CREATE USER clara IDENTIFIED BY 'demo-Curs-2026';
+$pg CREATE VIEW els_meus_tiquets WITH (security_barrier) AS
+>   SELECT t.id, t.assumpte, t.estat FROM tiquets t JOIN empleats e ON e.id = t.empleat_id
+>   WHERE e.usuari LIKE session_user || '.%';
+$ma CREATE VIEW els_meus_tiquets AS
+>   SELECT t.id, t.assumpte, t.estat FROM tiquets t JOIN empleats e ON e.id = t.empleat_id
+>   WHERE e.usuari LIKE CONCAT(SUBSTRING_INDEX(SESSION_USER(), '@', 1), '.%');
+$pg GRANT SELECT ON els_meus_tiquets TO joan, clara;
+$ma GRANT SELECT ON els_meus_tiquets TO joan; GRANT SELECT ON els_meus_tiquets TO clara;
+$ [joan] SELECT * FROM els_meus_tiquets;
+? No va la impressora
+! El portàtil no arrenca
+$ [clara] SELECT * FROM els_meus_tiquets;
+? El portàtil no arrenca
+! No va la impressora
+$ [clara] SELECT * FROM tiquets;
+? denied
+#pg PostgreSQL ho pot fer a la mateixa taula: seguretat per files (RLS)
+$pg ALTER TABLE tiquets ENABLE ROW LEVEL SECURITY;
+$pg GRANT SELECT, UPDATE ON tiquets TO joan, clara; GRANT SELECT (id, usuari) ON empleats TO joan, clara;
+$pg CREATE POLICY propis ON tiquets TO joan, clara
+>   USING (empleat_id IN (SELECT id FROM empleats WHERE usuari LIKE session_user || '.%'));
+$pg [joan] SELECT id, assumpte FROM tiquets;
+?pg No va la impressora
+!pg El portàtil no arrenca
+#pg Ni tan sols un UPDATE sense WHERE pot tocar els dels altres
+$pg [joan] UPDATE tiquets SET prioritat = 5;
+$pg SELECT empleat_id, prioritat FROM tiquets WHERE empleat_id IN (3, 8) ORDER BY id;
+?pg 1
+#ma MariaDB no té seguretat per files: les vistes són la manera de fer-ho

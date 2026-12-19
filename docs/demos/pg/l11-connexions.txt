@@ -1,0 +1,38 @@
+-- Com es desen les contrasenyes?
+admin@empresa> SHOW password_encryption;
+ password_encryption 
+---------------------
+ scram-sha-256
+(1 row)
+admin@empresa> CREATE ROLE web LOGIN PASSWORD 'demo-Curs-2026' VALID UNTIL '2027-07-01';
+admin@empresa> SELECT rolname, left(rolpassword, 30) AS desada FROM pg_authid WHERE rolname = 'web';
+ rolname |             desada             
+---------+--------------------------------
+ web     | SCRAM-SHA-256$4096:ULgWkkpcN/p
+(1 row)
+
+-- Es desa un resum: ni l'administrador pot llegir la contrasenya
+
+-- Qui pot entrar, des d'on i com: pg_hba.conf, vist des de SQL
+admin@empresa> SELECT type, database, user_name, address, auth_method FROM pg_hba_file_rules ORDER BY rule_number LIMIT 4;
+ type  | database | user_name  |  address  |  auth_method  
+-------+----------+------------+-----------+---------------
+ local | {all}    | {postgres} |           | trust
+ local | {all}    | {all}      |           | trust
+ host  | {all}    | {all}      | 127.0.0.1 | scram-sha-256
+ host  | {all}    | {all}      | ::1       | scram-sha-256
+(4 rows)
+
+-- Aquesta connexió va xifrada?
+admin@empresa> SELECT pid = pg_backend_pid() AS jo, ssl, version, cipher FROM pg_stat_ssl WHERE pid = pg_backend_pid();
+ jo | ssl | version | cipher 
+----+-----+---------+--------
+ t  | f   |         | 
+(1 row)
+
+-- Qui hi ha connectat ara mateix?
+admin@empresa> SELECT usename, client_addr, state, left(query, 40) AS consulta FROM pg_stat_activity WHERE datname = 'empresa';
+ usename  | client_addr | state  |                 consulta                 
+----------+-------------+--------+------------------------------------------
+ postgres |             | active | SELECT usename, client_addr, state, left
+(1 row)

@@ -1,0 +1,30 @@
+-- Una taula sense regles ho accepta tot
+admin@empresa> CREATE TABLE reserves_dolenta (usuari VARCHAR(30), sala VARCHAR(10), inici TIMESTAMP, fi TIMESTAMP);
+admin@empresa> INSERT INTO reserves_dolenta VALUES ('ningú', NULL, '2026-12-20 12:00:00', '2026-12-20 10:00:00');
+admin@empresa> SELECT * FROM reserves_dolenta;
+ usuari | sala |        inici        |         fi          
+--------+------+---------------------+---------------------
+ ningú  |      | 2026-12-20 12:00:00 | 2026-12-20 10:00:00
+(1 row)
+
+-- Un usuari que no existeix, cap sala, i acaba abans de començar. Amb regles:
+admin@empresa> CREATE TABLE reserves (
+     >   id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+     >   empleat_id INTEGER NOT NULL REFERENCES empleats (id),
+     >   sala       VARCHAR(10) NOT NULL,
+     >   inici      TIMESTAMP NOT NULL,
+     >   fi         TIMESTAMP NOT NULL,
+     >   CONSTRAINT fi_despres CHECK (fi > inici),
+     >   CONSTRAINT una_per_hora UNIQUE (sala, inici)
+     > );
+admin@empresa> INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (2, 'S1', '2026-12-20 10:00:00', '2026-12-20 11:00:00');
+admin@empresa> INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (99, 'S1', '2026-12-20 12:00:00', '2026-12-20 13:00:00');
+ERROR:  insert or update on table "reserves" violates foreign key constraint "reserves_empleat_id_fkey"
+admin@empresa> INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (2, 'S1', '2026-12-20 12:00:00', '2026-12-20 10:00:00');
+ERROR:  new row for relation "reserves" violates check constraint "fi_despres"
+admin@empresa> INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (3, 'S1', '2026-12-20 10:00:00', '2026-12-20 10:30:00');
+ERROR:  duplicate key value violates unique constraint "una_per_hora"
+
+-- I no es pot esborrar un empleat que té reserves
+admin@empresa> DELETE FROM empleats WHERE id = 2;
+ERROR:  update or delete on table "empleats" violates foreign key constraint "empleats_cap_id_fkey" on table "empleats"

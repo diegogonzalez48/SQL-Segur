@@ -1,0 +1,101 @@
+site_name: SQL segur
+site_description: Aprèn SQL pas a pas, amb demos i seguretat des de la primera consulta (PostgreSQL 18 i MariaDB 11.8 LTS)
+site_author: Diego González
+site_url: https://diegogonzalez48.github.io/SQL-Segur/
+repo_url: https://github.com/diegogonzalez48/SQL-Segur
+repo_name: SQL-Segur
+edit_uri: edit/main/docs/
+docs_dir: docs
+theme:
+  name: material
+  language: ca
+  # Fonts del sistema: el navegador no contacta amb Google Fonts.
+  font: false
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: deep purple
+      accent: deep purple
+      toggle:
+        icon: material/weather-night
+        name: Mode fosc
+    - scheme: slate
+      primary: deep purple
+      accent: deep purple
+      toggle:
+        icon: material/weather-sunny
+        name: Mode clar
+nav:
+  - Inici: index.md
+  - "1 · Consultar":
+      - "L0 · Què és SQL? El laboratori": l00-que-es.md
+      - "L1 · Triar files i columnes": l01-select.md
+      - "L2 · NULL, textos i dates": l02-null.md
+      - "L3 · Unir taules": l03-join.md
+      - "L4 · Agrupar i comptar": l04-group.md
+      - "L5 · Subconsultes i finestres": l05-subconsultes.md
+  - "2 · Dissenyar i canviar":
+      - "L6 · Taules, claus i regles": l06-disseny.md
+      - "L7 · Canvis i transaccions": l07-transaccions.md
+  - "3 · Ciberseguretat":
+      - "L8 · Injecció SQL": l08-injeccio.md
+      - "L9 · Rols i mínim privilegi": l09-rols.md
+      - "L10 · Permisos per fila": l10-files.md
+      - "L11 · Connexions i contrasenyes": l11-connexions.md
+      - "L12 · Auditoria i dades personals": l12-auditoria.md
+  - "4 · Laboratoris":
+      - "Lab 1 · Auditor del servidor": labs/lab1-auditor.md
+      - "Lab 2 · Investigar un incident": labs/lab2-incident.md
+      - "Lab 3 · Un DELETE sense WHERE": labs/lab3-rescat.md
+      - "Lab 4 · Porpra: trencar i arreglar": labs/lab4-porpra.md
+  - "5 · Ampliació: administrar":
+      - "A1 · Procediments i disparadors": ampliacio/a1-procediments.md
+      - "A2 · Índexs i rendiment": ampliacio/a2-indexs.md
+      - "A3 · Còpies de seguretat": ampliacio/a3-copies.md
+      - "A4 · Replicació": ampliacio/a4-replicacio.md
+  - Annexos:
+      - "A · Full de referència": annexos/xuleta.md
+      - "B · SQL Server i sinònims": annexos/sqlserver.md
+      - "C · Resolució de problemes": annexos/problemes.md
+      - "D · Les demos a classe": annexos/demos.md
+      - "E · Ús als mòduls": annexos/moduls.md
+  - Bibliografia oficial: bibliografia.md
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  # Inclou els fitxers de exemples/ i de docs/demos/ dins les pàgines: el que es llegeix és el que s'ha executat.
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+# Reproductor de demos allotjat al mateix web: cap petició a tercers.
+extra_css:
+  - assets/asciinema/asciinema-player.css
+  - assets/demos.css
+extra_javascript:
+  - assets/asciinema/asciinema-player.min.js
+  - assets/demos.js

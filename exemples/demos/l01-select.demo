@@ -1,0 +1,20 @@
+# Quines taules hi ha?
+$pg \dt
+$ma SHOW TABLES;
+? empleats
+# Triar columnes i files
+$ SELECT nom, sou FROM empleats WHERE sou > 2500 ORDER BY sou DESC;
+? 4200.00
+# AND va abans que OR: aquesta consulta no fa el que sembla
+$ SELECT nom, departament_id, sou FROM empleats WHERE departament_id = 2 OR departament_id = 3 AND sou < 2500;
+? Anna Puig
+# Amb parèntesis, o millor amb IN, sí
+$ SELECT nom, departament_id, sou FROM empleats WHERE departament_id IN (2, 3) AND sou < 2500;
+! Anna Puig
+? Clara Font
+# Buscar textos: % és qualsevol cosa
+$ SELECT id, assumpte FROM tiquets WHERE assumpte LIKE '%correu%' OR assumpte LIKE '%Correu%';
+? Correu sospitós
+# Els primers: sense ORDER BY, «els primers» no vol dir res
+$ SELECT nom, data_alta FROM empleats ORDER BY data_alta LIMIT 3;
+? 2015-03-01

@@ -1,0 +1,35 @@
+# Una taula sense regles ho accepta tot
+$ CREATE TABLE reserves_dolenta (usuari VARCHAR(30), sala VARCHAR(10), inici TIMESTAMP, fi TIMESTAMP);
+$ INSERT INTO reserves_dolenta VALUES ('ningú', NULL, '2026-12-20 12:00:00', '2026-12-20 10:00:00');
+$ SELECT * FROM reserves_dolenta;
+? ningú
+# Un usuari que no existeix, cap sala, i acaba abans de començar. Amb regles:
+$pg CREATE TABLE reserves (
+>   id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+>   empleat_id INTEGER NOT NULL REFERENCES empleats (id),
+>   sala       VARCHAR(10) NOT NULL,
+>   inici      TIMESTAMP NOT NULL,
+>   fi         TIMESTAMP NOT NULL,
+>   CONSTRAINT fi_despres CHECK (fi > inici),
+>   CONSTRAINT una_per_hora UNIQUE (sala, inici)
+> );
+$ma CREATE TABLE reserves (
+>   id         INTEGER AUTO_INCREMENT PRIMARY KEY,
+>   empleat_id INTEGER NOT NULL,
+>   sala       VARCHAR(10) NOT NULL,
+>   inici      DATETIME NOT NULL,
+>   fi         DATETIME NOT NULL,
+>   CONSTRAINT fi_despres CHECK (fi > inici),
+>   CONSTRAINT una_per_hora UNIQUE (sala, inici),
+>   FOREIGN KEY (empleat_id) REFERENCES empleats (id)
+> );
+$ INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (2, 'S1', '2026-12-20 10:00:00', '2026-12-20 11:00:00');
+$ INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (99, 'S1', '2026-12-20 12:00:00', '2026-12-20 13:00:00');
+? foreign key
+$ INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (2, 'S1', '2026-12-20 12:00:00', '2026-12-20 10:00:00');
+? fi_despres
+$ INSERT INTO reserves (empleat_id, sala, inici, fi) VALUES (3, 'S1', '2026-12-20 10:00:00', '2026-12-20 10:30:00');
+? una_per_hora
+# I no es pot esborrar un empleat que té reserves
+$ DELETE FROM empleats WHERE id = 2;
+? foreign key

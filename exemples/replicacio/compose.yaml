@@ -1,0 +1,36 @@
+# Replicació de PostgreSQL en cadena: primari → replica1 → replica2. Sense ports oberts.
+name: sql-segur-replicacio
+
+x-replica: &replica
+  image: postgres:18
+  user: postgres
+  secrets: [clau_replica]
+  networks: [bd]
+  healthcheck: &sa { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"], interval: 2s, retries: 40 }
+
+services:
+  primari:
+    image: postgres:18
+    environment: { POSTGRES_DB: empresa, POSTGRES_PASSWORD_FILE: /run/secrets/clau_replica }
+    command: postgres -c wal_level=replica -c max_slot_wal_keep_size=1GB
+    secrets: [clau_replica]
+    networks: [bd]
+    volumes:
+      - ../base/esquema.sql:/docker-entrypoint-initdb.d/1-esquema.sql:ro
+      - ../base/dades.sql:/docker-entrypoint-initdb.d/2-dades.sql:ro
+      - ./primari.sh:/docker-entrypoint-initdb.d/3-primari.sh:ro
+    healthcheck: *sa
+  replica1:
+    <<: *replica
+    entrypoint: ["bash", "/replica.sh", "primari", "ranura1"]
+    volumes: ["./replica.sh:/replica.sh:ro", "r1:/var/lib/postgresql"]
+    depends_on: { primari: { condition: service_healthy } }
+  replica2:
+    <<: *replica
+    entrypoint: ["bash", "/replica.sh", "replica1", "ranura2"]     # copia de la rèplica, no del primari
+    volumes: ["./replica.sh:/replica.sh:ro", "r2:/var/lib/postgresql"]
+    depends_on: { replica1: { condition: service_healthy } }
+
+networks: { bd: { internal: true } }
+volumes: { r1: {}, r2: {} }
+secrets: { clau_replica: { file: ./clau_replica.txt } }

@@ -1,0 +1,72 @@
+-- NULL vol dir «no se sap». Qui no té departament?
+admin@empresa> SELECT nom FROM empleats WHERE departament_id = NULL;
+ nom 
+-----
+(0 rows)
+
+-- Cap resultat! NULL no és igual a res, ni a NULL
+admin@empresa> SELECT nom FROM empleats WHERE departament_id IS NULL;
+    nom    
+-----------
+ Iker Soto
+(1 row)
+
+-- I qui NO és del departament 2? Fixa't en qui falta
+admin@empresa> SELECT nom, departament_id FROM empleats WHERE departament_id <> 2 ORDER BY id;
+    nom     | departament_id 
+------------+----------------
+ Marta Roca |              1
+ Joan Serra |              3
+ Pere Vila  |              4
+ Lluís Gil  |              3
+ Oriol Mas  |              4
+ Clara Font |              3
+(6 rows)
+admin@empresa> SELECT nom, departament_id FROM empleats WHERE departament_id <> 2 OR departament_id IS NULL ORDER BY id;
+    nom     | departament_id 
+------------+----------------
+ Marta Roca |              1
+ Joan Serra |              3
+ Pere Vila  |              4
+ Lluís Gil  |              3
+ Oriol Mas  |              4
+ Clara Font |              3
+ Iker Soto  |               
+(7 rows)
+
+-- Un valor per defecte
+admin@empresa> SELECT nom, COALESCE(cap_id, 0) AS cap FROM empleats WHERE id <= 2;
+    nom     | cap 
+------------+-----
+ Marta Roca |   0
+ Anna Puig  |   1
+(2 rows)
+
+-- La trampa més cara: NOT IN amb un NULL a la llista
+admin@empresa> SELECT nom FROM empleats WHERE id NOT IN (SELECT cap_id FROM empleats);
+ nom 
+-----
+(0 rows)
+
+-- Cap fila. NOT EXISTS ho fa bé
+admin@empresa> SELECT nom FROM empleats e WHERE NOT EXISTS (SELECT 1 FROM empleats s WHERE s.cap_id = e.id) ORDER BY nom;
+     nom      
+--------------
+ Aisha Benali
+ Clara Font
+ Iker Soto
+ Lluís Gil
+ Núria Sala
+ Oriol Mas
+(6 rows)
+
+-- Dates: quants dies fa que es va obrir cada tiquet pendent?
+admin@empresa> SELECT id, DATE '2026-12-19' - creat_el::date AS dies FROM tiquets WHERE tancat_el IS NULL ORDER BY dies DESC;
+ id | dies 
+----+------
+  5 |   18
+  6 |   17
+  7 |    9
+  8 |    5
+  9 |    2
+(5 rows)

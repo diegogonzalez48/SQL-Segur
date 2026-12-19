@@ -1,0 +1,40 @@
+-- El mateix llenguatge, dos motors
+admin@empresa> SELECT version();
++---------------------------------------+
+| version()                             |
++---------------------------------------+
+| 11.8.6-MariaDB-5ubuntu0.1 from Ubuntu |
++---------------------------------------+
+
+-- Ajuntar textos: l'estàndard és ||, però a MariaDB vol dir OR
+admin@empresa> SELECT 'Hola, ' || 'Anna' AS salutacio;
++-----------+
+| salutacio |
++-----------+
+|         0 |
++-----------+
+admin@empresa> SELECT CONCAT('Hola, ', 'Anna') AS salutacio;
+Warning (Code 1292): Truncated incorrect DOUBLE value: 'Hola, '
+Warning (Code 1292): Truncated incorrect DOUBLE value: 'Anna'
++------------+
+| salutacio  |
++------------+
+| Hola, Anna |
++------------+
+
+-- Majúscules: PostgreSQL les distingeix; MariaDB, per defecte, no
+admin@empresa> SELECT nom FROM empleats WHERE nom = 'ANNA PUIG';
++-----------+
+| nom       |
++-----------+
+| Anna Puig |
++-----------+
+
+-- Comparar un text amb un número: un motor protesta i l'altre ho endevina
+admin@empresa> SELECT nom FROM empleats WHERE usuari = 0 LIMIT 2;
++------------+
+| nom        |
++------------+
+| Marta Roca |
+| Anna Puig  |
++------------+

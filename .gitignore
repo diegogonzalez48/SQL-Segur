@@ -1,0 +1,9 @@
+site/
+.venv/
+__pycache__/
+.cache/
+
+# Mai al repositori: claus ni còpies de bases de dades
+clau*.txt
+*.dump
+.pgpass

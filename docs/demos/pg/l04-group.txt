@@ -1,0 +1,40 @@
+-- Comptar i resumir
+admin@empresa> SELECT COUNT(*) AS empleats, MIN(sou) AS minim, MAX(sou) AS maxim, SUM(sou) AS total FROM empleats;
+ empleats |  minim  |  maxim  |  total   
+----------+---------+---------+----------
+       10 | 1500.00 | 4200.00 | 24750.00
+(1 row)
+
+-- COUNT(columna) no compta els NULL
+admin@empresa> SELECT COUNT(*) AS tots, COUNT(departament_id) AS amb_departament FROM empleats;
+ tots | amb_departament 
+------+-----------------
+   10 |               9
+(1 row)
+
+-- Per grups, i filtrant els grups amb HAVING
+admin@empresa> SELECT ip, COUNT(*) AS errors FROM accessos WHERE resultat = 'error' GROUP BY ip HAVING COUNT(*) >= 3;
+      ip      | errors 
+--------------+--------
+ 203.0.113.50 |      6
+(1 row)
+
+-- WHERE tria files abans d'agrupar; HAVING tria grups després
+
+-- I la pregunta d'un incident: d'aquesta adreça, algú ha acabat entrant?
+admin@empresa> SELECT usuari, moment FROM accessos WHERE ip = '203.0.113.50' AND resultat = 'ok';
+   usuari   |       moment        
+------------+---------------------
+ joan.serra | 2026-12-18 23:10:26
+(1 row)
+
+-- Una columna que no és al GROUP BY no té un valor únic
+admin@empresa> SELECT departament_id, nom, COUNT(*) FROM empleats GROUP BY departament_id;
+ERROR:  column "empleats.nom" must appear in the GROUP BY clause or be used in an aggregate function at character 24
+
+-- Compte: comptar després d'un JOIN pot repetir files
+admin@empresa> SELECT COUNT(*) AS malament, COUNT(DISTINCT e.id) AS be FROM empleats e JOIN equips q ON q.empleat_id = e.id;
+ malament | be 
+----------+----
+        6 |  5
+(1 row)

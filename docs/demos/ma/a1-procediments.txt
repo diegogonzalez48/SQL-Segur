@@ -1,0 +1,41 @@
+-- Tancar un tiquet: la regla, en un sol lloc
+admin@empresa> DELIMITER //
+     > CREATE PROCEDURE tanca_tiquet(quin INTEGER)
+     > BEGIN
+     >   UPDATE tiquets SET estat = 'tancat', tancat_el = NOW() WHERE id = quin AND estat <> 'tancat';
+     >   IF ROW_COUNT() = 0 THEN
+     >     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El tiquet no existeix o ja és tancat';
+     >   END IF;
+     > END//
+     > DELIMITER ;
+admin@empresa> CALL tanca_tiquet(6);
+admin@empresa> SELECT id, estat FROM tiquets WHERE id = 6;
++----+--------+
+| id | estat  |
++----+--------+
+|  6 | tancat |
++----+--------+
+admin@empresa> CALL tanca_tiquet(6);
+ERROR 1644 (45000): El tiquet no existeix o ja és tancat
+
+-- Una funció torna un valor i es fa servir dins d'una consulta
+admin@empresa> CREATE FUNCTION hores_obert(inici TIMESTAMP, fi TIMESTAMP) RETURNS NUMERIC(8,1) DETERMINISTIC
+     >   RETURN TIMESTAMPDIFF(SECOND, inici, fi) / 3600;
+Error (Code 1644): El tiquet no existeix o ja és tancat
+Note (Code 4094): At line 5 in empresa.tanca_tiquet
+admin@empresa> SELECT id, hores_obert(creat_el, tancat_el) AS hores FROM tiquets WHERE id IN (1, 3);
++----+-------+
+| id | hores |
++----+-------+
+|  1 |   2.5 |
+|  3 |  48.0 |
++----+-------+
+
+-- Qui pot executar el procediment?
+admin@empresa> SELECT routine_name, security_type FROM information_schema.routines WHERE routine_schema = 'empresa';
++--------------+---------------+
+| routine_name | security_type |
++--------------+---------------+
+| hores_obert  | DEFINER       |
+| tanca_tiquet | DEFINER       |
++--------------+---------------+

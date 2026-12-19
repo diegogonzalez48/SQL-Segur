@@ -1,0 +1,70 @@
+-- Qui cobra més que la mitjana?
+admin@empresa> SELECT nom, sou FROM empleats WHERE sou > (SELECT AVG(sou) FROM empleats) ORDER BY sou DESC;
++--------------+---------+
+| nom          | sou     |
++--------------+---------+
+| Marta Roca   | 4200.00 |
+| Anna Puig    | 3100.00 |
+| Joan Serra   | 2900.00 |
+| Núria Sala   | 2600.00 |
+| Aisha Benali | 2600.00 |
++--------------+---------+
+
+-- Amb WITH, es posa nom a cada pas i es llegeix de dalt a baix
+admin@empresa> WITH pendents AS (
+     >   SELECT empleat_id, COUNT(*) AS quants FROM tiquets WHERE estat <> 'tancat' GROUP BY empleat_id
+     > )
+     > SELECT e.nom, p.quants FROM pendents p JOIN empleats e ON e.id = p.empleat_id ORDER BY p.quants DESC, e.nom LIMIT 3;
++------------+--------+
+| nom        | quants |
++------------+--------+
+| Joan Serra |      1 |
+| Lluís Gil  |      1 |
+| Marta Roca |      1 |
++------------+--------+
+
+-- Finestres: el càlcul del grup sense perdre cada fila
+admin@empresa> SELECT nom, departament_id, sou, RANK() OVER (PARTITION BY departament_id ORDER BY sou DESC) AS posicio
+     > FROM empleats WHERE departament_id IN (2, 3) ORDER BY departament_id, posicio, nom;
++--------------+----------------+---------+---------+
+| nom          | departament_id | sou     | posicio |
++--------------+----------------+---------+---------+
+| Anna Puig    |              2 | 3100.00 |       1 |
+| Aisha Benali |              2 | 2600.00 |       2 |
+| Núria Sala   |              2 | 2600.00 |       2 |
+| Joan Serra   |              3 | 2900.00 |       1 |
+| Clara Font   |              3 | 2000.00 |       2 |
+| Lluís Gil    |              3 | 2000.00 |       2 |
++--------------+----------------+---------+---------+
+
+-- La Núria i l'Aisha empaten: totes dues són la 2. Amb LIMIT 1 n'hauries perdut una
+
+-- Fallades seguides abans d'entrar: mirar la fila anterior
+admin@empresa> SELECT usuari, ip, resultat, LAG(resultat) OVER (PARTITION BY ip ORDER BY moment) AS anterior
+     > FROM accessos WHERE usuari = 'joan.serra' ORDER BY moment;
++------------+----------------+----------+----------+
+| usuari     | ip             | resultat | anterior |
++------------+----------------+----------+----------+
+| joan.serra | 192.168.150.33 | error    | NULL     |
+| joan.serra | 192.168.150.33 | ok       | error    |
+| joan.serra | 203.0.113.50   | error    | NULL     |
+| joan.serra | 203.0.113.50   | error    | error    |
+| joan.serra | 203.0.113.50   | ok       | error    |
++------------+----------------+----------+----------+
+
+-- Recursiva: tota la gent que depèn de l'Anna, a qualsevol nivell
+admin@empresa> WITH RECURSIVE equip AS (
+     >   SELECT id, nom, 0 AS nivell FROM empleats WHERE usuari = 'anna.puig'
+     >   UNION ALL
+     >   SELECT e.id, e.nom, q.nivell + 1 FROM empleats e JOIN equip q ON e.cap_id = q.id
+     > )
+     > SELECT nom, nivell FROM equip ORDER BY nivell, nom;
++--------------+--------+
+| nom          | nivell |
++--------------+--------+
+| Anna Puig    |      0 |
+| Aisha Benali |      1 |
+| Núria Sala   |      1 |
+| Pere Vila    |      1 |
+| Oriol Mas    |      2 |
++--------------+--------+

@@ -1,0 +1,28 @@
+-- El mateix llenguatge, dos motors
+admin@empresa> SELECT version();
+                                                             version                                                             
+---------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+(1 row)
+
+-- Ajuntar textos: l'estàndard és ||, però a MariaDB vol dir OR
+admin@empresa> SELECT 'Hola, ' || 'Anna' AS salutacio;
+ salutacio  
+------------
+ Hola, Anna
+(1 row)
+admin@empresa> SELECT CONCAT('Hola, ', 'Anna') AS salutacio;
+ salutacio  
+------------
+ Hola, Anna
+(1 row)
+
+-- Majúscules: PostgreSQL les distingeix; MariaDB, per defecte, no
+admin@empresa> SELECT nom FROM empleats WHERE nom = 'ANNA PUIG';
+ nom 
+-----
+(0 rows)
+
+-- Comparar un text amb un número: un motor protesta i l'altre ho endevina
+admin@empresa> SELECT nom FROM empleats WHERE usuari = 0 LIMIT 2;
+ERROR:  operator does not exist: character varying = integer at character 39

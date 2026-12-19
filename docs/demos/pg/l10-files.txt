@@ -1,0 +1,44 @@
+-- Cada persona ha de veure només els seus tiquets. Amb una vista:
+admin@empresa> CREATE ROLE "joan" LOGIN PASSWORD 'demo-Curs-2026'; CREATE ROLE "clara" LOGIN PASSWORD 'demo-Curs-2026';
+admin@empresa> CREATE VIEW els_meus_tiquets WITH (security_barrier) AS
+     >   SELECT t.id, t.assumpte, t.estat FROM tiquets t JOIN empleats e ON e.id = t.empleat_id
+     >   WHERE e.usuari LIKE session_user || '.%';
+admin@empresa> GRANT SELECT ON els_meus_tiquets TO joan, clara;
+joan@empresa> SELECT * FROM els_meus_tiquets;
+ id |          assumpte          | estat  
+----+----------------------------+--------
+  1 | No va la impressora        | tancat
+  4 | Correu sospitós amb adjunt | tancat
+  9 | No puc entrar a l'ERP      | obert
+(3 rows)
+clara@empresa> SELECT * FROM els_meus_tiquets;
+ id |        assumpte        | estat  
+----+------------------------+--------
+  3 | El portàtil no arrenca | tancat
+(1 row)
+clara@empresa> SELECT * FROM tiquets;
+ERROR:  permission denied for table tiquets
+
+-- PostgreSQL ho pot fer a la mateixa taula: seguretat per files (RLS)
+admin@empresa> ALTER TABLE tiquets ENABLE ROW LEVEL SECURITY;
+admin@empresa> GRANT SELECT, UPDATE ON tiquets TO joan, clara; GRANT SELECT (id, usuari) ON empleats TO joan, clara;
+admin@empresa> CREATE POLICY propis ON tiquets TO joan, clara
+     >   USING (empleat_id IN (SELECT id FROM empleats WHERE usuari LIKE session_user || '.%'));
+joan@empresa> SELECT id, assumpte FROM tiquets;
+ id |          assumpte          
+----+----------------------------
+  1 | No va la impressora
+  4 | Correu sospitós amb adjunt
+  9 | No puc entrar a l'ERP
+(3 rows)
+
+-- Ni tan sols un UPDATE sense WHERE pot tocar els dels altres
+joan@empresa> UPDATE tiquets SET prioritat = 5;
+admin@empresa> SELECT empleat_id, prioritat FROM tiquets WHERE empleat_id IN (3, 8) ORDER BY id;
+ empleat_id | prioritat 
+------------+-----------
+          3 |         5
+          3 |         5
+          8 |         1
+          3 |         5
+(4 rows)

@@ -1,0 +1,58 @@
+-- Unir taules: cada empleat amb el nom del seu departament
+admin@empresa> SELECT e.nom, d.nom AS departament FROM empleats e JOIN departaments d ON d.id = e.departament_id ORDER BY e.id;
++--------------+-------------+
+| nom          | departament |
++--------------+-------------+
+| Marta Roca   | Direcció    |
+| Anna Puig    | Sistemes    |
+| Joan Serra   | Vendes      |
+| Pere Vila    | Suport      |
+| Núria Sala   | Sistemes    |
+| Lluís Gil    | Vendes      |
+| Aisha Benali | Sistemes    |
+| Oriol Mas    | Suport      |
+| Clara Font   | Vendes      |
++--------------+-------------+
+
+-- L'Iker ha desaparegut: no té departament. LEFT JOIN conserva tots els empleats
+admin@empresa> SELECT e.nom, d.nom AS departament FROM empleats e LEFT JOIN departaments d ON d.id = e.departament_id ORDER BY e.id;
++--------------+-------------+
+| nom          | departament |
++--------------+-------------+
+| Marta Roca   | Direcció    |
+| Anna Puig    | Sistemes    |
+| Joan Serra   | Vendes      |
+| Pere Vila    | Suport      |
+| Núria Sala   | Sistemes    |
+| Lluís Gil    | Vendes      |
+| Aisha Benali | Sistemes    |
+| Oriol Mas    | Suport      |
+| Clara Font   | Vendes      |
+| Iker Soto    | NULL        |
++--------------+-------------+
+
+-- I per trobar el que NO té parella: departaments sense ningú
+admin@empresa> SELECT d.nom FROM departaments d LEFT JOIN empleats e ON e.departament_id = d.id WHERE e.id IS NULL;
++---------+
+| nom     |
++---------+
+| Recerca |
++---------+
+
+-- Una taula amb ella mateixa: qui mana a qui
+admin@empresa> SELECT e.nom AS empleat, c.nom AS cap FROM empleats e JOIN empleats c ON c.id = e.cap_id WHERE c.usuari = 'anna.puig';
++--------------+-----------+
+| empleat      | cap       |
++--------------+-----------+
+| Pere Vila    | Anna Puig |
+| Núria Sala   | Anna Puig |
+| Aisha Benali | Anna Puig |
++--------------+-----------+
+
+-- Si oblides la condició, surten totes les combinacions: 10 × 5
+admin@empresa> SELECT COUNT(*) AS files FROM empleats, departaments;
++-------+
+| files |
++-------+
+|    50 |
++-------+

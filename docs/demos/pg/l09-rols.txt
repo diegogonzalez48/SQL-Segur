@@ -1,0 +1,27 @@
+-- Un rol per feina, i les persones dins del rol
+admin@empresa> CREATE ROLE suport;
+admin@empresa> GRANT SELECT, INSERT, UPDATE ON tiquets TO suport;
+
+-- Dels empleats, només dues columnes: el sou no els cal
+admin@empresa> GRANT SELECT (id, nom) ON empleats TO suport;
+admin@empresa> CREATE ROLE pere LOGIN PASSWORD 'demo-Curs-2026' CONNECTION LIMIT 5;
+admin@empresa> GRANT suport TO pere;
+
+-- Ara entra en Pere
+pere@empresa> SELECT t.id, e.nom, t.assumpte FROM tiquets t JOIN empleats e ON e.id = t.empleat_id WHERE t.prioritat = 5;
+ id |    nom     |          assumpte          
+----+------------+----------------------------
+  4 | Joan Serra | Correu sospitós amb adjunt
+  3 | Clara Font | El portàtil no arrenca
+(2 rows)
+pere@empresa> SELECT nom, sou FROM empleats;
+ERROR:  permission denied for table empleats
+pere@empresa> DELETE FROM tiquets;
+ERROR:  permission denied for table tiquets
+pere@empresa> SELECT * FROM accessos;
+ERROR:  permission denied for table accessos
+
+-- Tot el que no s'ha concedit, està prohibit. I si canvia de feina, es treu del rol
+admin@empresa> REVOKE suport FROM pere;
+pere@empresa> SELECT COUNT(*) FROM tiquets;
+ERROR:  permission denied for table tiquets

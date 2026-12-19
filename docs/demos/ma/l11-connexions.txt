@@ -1,0 +1,33 @@
+-- Com es desen les contrasenyes?
+admin@empresa> CREATE USER web IDENTIFIED VIA ed25519 USING PASSWORD('demo-Curs-2026') PASSWORD EXPIRE INTERVAL 180 DAY;
+ERROR 1524 (HY000): Plugin 'ed25519' is not loaded
+admin@empresa> SELECT user, plugin, LEFT(authentication_string, 20) AS desada FROM mysql.user WHERE user = 'web';
+Error (Code 1524): Plugin 'ed25519' is not loaded
+Error (Code 1396): Operation CREATE USER failed for 'web'@'%'
+
+-- Es desa un resum: ni l'administrador pot llegir la contrasenya
+
+-- A MariaDB, l'adreça forma part del compte: aquest només entra des de la xarxa de servidors
+admin@empresa> CREATE USER app@'10.10.10.%' IDENTIFIED BY 'demo-Curs-2026' REQUIRE SSL;
+admin@empresa> SELECT user, host, ssl_type FROM mysql.user WHERE user = 'app';
++------+------------+----------+
+| User | Host       | ssl_type |
++------+------------+----------+
+| app  | 10.10.10.% | ANY      |
++------+------------+----------+
+
+-- Aquesta connexió va xifrada?
+admin@empresa> SHOW SESSION STATUS LIKE 'Ssl_version';
++---------------+---------+
+| Variable_name | Value   |
++---------------+---------+
+| Ssl_version   | TLSv1.3 |
++---------------+---------+
+
+-- Qui hi ha connectat ara mateix?
+admin@empresa> SELECT user, host, command, LEFT(info, 40) AS consulta FROM information_schema.processlist WHERE db = 'empresa';
++------+-----------+---------+------------------------------------------+
+| user | host      | command | consulta                                 |
++------+-----------+---------+------------------------------------------+
+| root | localhost | Query   | SELECT user, host, command, LEFT(info, 4 |
++------+-----------+---------+------------------------------------------+

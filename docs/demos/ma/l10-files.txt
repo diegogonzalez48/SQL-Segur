@@ -1,0 +1,24 @@
+-- Cada persona ha de veure només els seus tiquets. Amb una vista:
+admin@empresa> CREATE USER joan IDENTIFIED BY 'demo-Curs-2026'; CREATE USER clara IDENTIFIED BY 'demo-Curs-2026';
+admin@empresa> CREATE VIEW els_meus_tiquets AS
+     >   SELECT t.id, t.assumpte, t.estat FROM tiquets t JOIN empleats e ON e.id = t.empleat_id
+     >   WHERE e.usuari LIKE CONCAT(SUBSTRING_INDEX(SESSION_USER(), '@', 1), '.%');
+admin@empresa> GRANT SELECT ON els_meus_tiquets TO joan; GRANT SELECT ON els_meus_tiquets TO clara;
+joan@empresa> SELECT * FROM els_meus_tiquets;
++----+-----------------------------+--------+
+| id | assumpte                    | estat  |
++----+-----------------------------+--------+
+|  1 | No va la impressora         | tancat |
+|  4 | Correu sospitós amb adjunt  | tancat |
+|  9 | No puc entrar a l'ERP       | obert  |
++----+-----------------------------+--------+
+clara@empresa> SELECT * FROM els_meus_tiquets;
++----+-------------------------+--------+
+| id | assumpte                | estat  |
++----+-------------------------+--------+
+|  3 | El portàtil no arrenca  | tancat |
++----+-------------------------+--------+
+clara@empresa> SELECT * FROM tiquets;
+ERROR 1142 (42000): SELECT command denied to user 'clara'@'localhost' for table `empresa`.`tiquets`
+
+-- MariaDB no té seguretat per files: les vistes són la manera de fer-ho

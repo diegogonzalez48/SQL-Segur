@@ -1,0 +1,34 @@
+-- Tancar un tiquet: la regla, en un sol lloc
+admin@empresa> CREATE PROCEDURE tanca_tiquet(quin INTEGER) LANGUAGE plpgsql AS $$
+     > BEGIN
+     >   UPDATE tiquets SET estat = 'tancat', tancat_el = now() WHERE id = quin AND estat <> 'tancat';
+     >   IF NOT FOUND THEN
+     >     RAISE EXCEPTION 'El tiquet % no existeix o ja és tancat', quin;
+     >   END IF;
+     > END $$;
+admin@empresa> CALL tanca_tiquet(6);
+admin@empresa> SELECT id, estat FROM tiquets WHERE id = 6;
+ id | estat  
+----+--------
+  6 | tancat
+(1 row)
+admin@empresa> CALL tanca_tiquet(6);
+ERROR:  El tiquet 6 no existeix o ja és tancat
+
+-- Una funció torna un valor i es fa servir dins d'una consulta
+admin@empresa> CREATE FUNCTION hores_obert(inici TIMESTAMP, fi TIMESTAMP) RETURNS NUMERIC LANGUAGE sql IMMUTABLE
+     >   RETURN round(extract(epoch FROM fi - inici) / 3600, 1);
+admin@empresa> SELECT id, hores_obert(creat_el, tancat_el) AS hores FROM tiquets WHERE id IN (1, 3);
+ id | hores 
+----+-------
+  1 |   2.5
+  3 |  48.0
+(2 rows)
+
+-- Qui pot executar el procediment?
+admin@empresa> SELECT proname, proacl IS NULL AS tothom FROM pg_proc WHERE proname = 'tanca_tiquet';
+   proname    | tothom 
+--------------+--------
+ tanca_tiquet | t
+(1 row)
+admin@empresa> REVOKE EXECUTE ON PROCEDURE tanca_tiquet FROM PUBLIC;

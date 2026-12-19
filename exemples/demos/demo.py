@@ -21,6 +21,7 @@ import os
 import pathlib
 import queue
 import re
+import shlex
 import subprocess
 import sys
 import threading
@@ -38,12 +39,15 @@ def client(motor, usuari=None, base="empresa"):
     """Ordre del client de consola per a un usuari (None: administrador)."""
     if motor == "pg":
         ordre = ["psql", "-X", "-q", "-U", usuari or "postgres", "-d", base, "-v", "VERBOSITY=terse", "-P", "pager=off"]
-        return ordre if DIRECTE else COMPOSE + ["postgres", *ordre]
+        if DIRECTE:
+            return ordre
+        # 2>&1 DINS del contenidor: Docker porta errors i resultats per canals separats i se'n perd l'ordre.
+        return COMPOSE + ["postgres", "sh", "-c", f"exec {shlex.join(ordre)} 2>&1"]
     opcions = ["--table", "--force", "--unbuffered", "--show-warnings", base]
     if DIRECTE:
         return ["mariadb", f"-u{usuari or 'root'}", *([f"-p{CLAU_DEMO}"] if usuari else []), *opcions]
     clau = f"-p{CLAU_DEMO}" if usuari else '-p"$(cat /run/secrets/clau_admin)"'
-    return COMPOSE + ["mariadb", "sh", "-c", f"exec mariadb -u{usuari or 'root'} {clau} " + " ".join(opcions)]
+    return COMPOSE + ["mariadb", "sh", "-c", f"exec mariadb -u{usuari or 'root'} {clau} " + " ".join(opcions) + " 2>&1"]
 
 
 class Sessio:
@@ -102,9 +106,9 @@ class Sessio:
 def administra(motor, sql, base):
     ordre = client(motor, base=base)
     if motor == "pg":
-        ordre = [*ordre, "-v", "ON_ERROR_STOP=1"]
+        sql = "\\set ON_ERROR_STOP 1\n" + sql
     else:
-        ordre = [o.replace("--force", "") for o in ordre if o != "--force"]
+        ordre = [o.replace(" --force", "") for o in ordre if o != "--force"]
     r = subprocess.run(ordre, input=sql, text=True, encoding="utf-8", capture_output=True)
     if r.returncode:
         sys.exit(f"No puc preparar {MOTORS[motor]}. Has executat ./prepara.sh?\n{r.stderr}{r.stdout}")

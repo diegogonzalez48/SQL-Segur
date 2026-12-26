@@ -44,7 +44,7 @@ Es genera amb [Zensical](https://zensical.org/) i es publica a GitHub Pages amb 
 | MariaDB (contingut) | 11.8 LTS | 4/6/2028 |
 | psycopg (lab 4) | 3.3.2, al `Dockerfile` | — |
 | asciinema-player | 3.19.0, a `docs/assets/asciinema/` | — (actualització manual) |
-| Zensical | 0.1.5 (beta, MIT) | — |
+| Zensical | 0.1.8 (beta, MIT) | — |
 
 - `exemples.yml`: totes les proves, a cada canvi i l'1 de cada mes. `auditoria.yml`: `pip-audit`, ShellCheck i enllaços. Dependabot, cada dilluns.
 

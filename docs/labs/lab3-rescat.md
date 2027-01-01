@@ -12,11 +12,7 @@
 Una còpia de cada nit perd tot el que s'ha fet avui. PostgreSQL apunta cada canvi en uns fitxers, el **WAL**. Si els arxives, pots agafar la
 còpia de la nit i **tornar a fer** els canvis fins al moment que vulguis.
 
-```text
- còpia base ──► WAL ──► WAL ──► WAL ──┃ DELETE
-   02:00                        11:42:07 ┃ 11:42:08
-                                 └── recovery_target_time
-```
+[![Còpia base, registres WAL i recuperació fins al segon d'abans del DELETE](../assets/images/rescat-wal.svg){ width="800" loading=lazy }](../assets/images/rescat-wal.svg)
 
 ## 1. Engega el servidor que arxiva
 

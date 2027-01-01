@@ -23,6 +23,8 @@
 
 ## Quin necessites?
 
+[![JOIN deixa fora qui no té departament; LEFT JOIN el conserva amb NULL](assets/images/join-o-left-join.svg){ width="800" loading=lazy }](assets/images/join-o-left-join.svg)
+
 | Pregunta | Unió |
 | --- | --- |
 | Empleats **amb** departament | `empleats JOIN departaments` |

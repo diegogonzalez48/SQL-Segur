@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Qui es queda fora?</title>
+<desc id="d">Amb tres empleats, un sense departament, JOIN en torna dos i LEFT JOIN en torna tres, amb NULL al departament de qui no en té.</desc>
+<defs><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker></defs>
+<rect x="1" y="1" width="798" height="438" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Qui es queda fora?</text>
+<text x="118.0" y="80" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700">empleats</text>
+<rect x="28" y="88" width="180" height="106" rx="7" fill="#ffffff" stroke="#0b57a4" stroke-width="1.7"/>
+<rect x="28" y="88" width="180" height="26" rx="7" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.7"/>
+<text x="73.0" y="106" font-size="13" fill="#0b57a4" text-anchor="middle" font-weight="700">nom</text>
+<text x="163.0" y="106" font-size="13" fill="#0b57a4" text-anchor="middle" font-weight="700">dep.</text>
+<text x="73.0" y="134" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Marta</text>
+<text x="163.0" y="134" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">1</text>
+<text x="73.0" y="160" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Joan</text>
+<text x="163.0" y="160" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">2</text>
+<text x="73.0" y="186" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Iris</text>
+<text x="163.0" y="186" font-size="13.5" fill="#b3261e" text-anchor="middle" font-weight="700">—</text>
+<text x="320.0" y="80" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="700">departaments</text>
+<rect x="230" y="88" width="180" height="106" rx="7" fill="#ffffff" stroke="#6a3d9a" stroke-width="1.7"/>
+<rect x="230" y="88" width="180" height="26" rx="7" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.7"/>
+<text x="275.0" y="106" font-size="13" fill="#6a3d9a" text-anchor="middle" font-weight="700">id</text>
+<text x="365.0" y="106" font-size="13" fill="#6a3d9a" text-anchor="middle" font-weight="700">nom</text>
+<text x="275.0" y="134" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">1</text>
+<text x="365.0" y="134" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Vendes</text>
+<text x="275.0" y="160" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">2</text>
+<text x="365.0" y="160" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Suport</text>
+<text x="275.0" y="186" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">3</text>
+<text x="365.0" y="186" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Legal</text>
+<text x="626.0" y="80" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">JOIN</text>
+<rect x="480" y="88" width="292" height="80" rx="7" fill="#ffffff" stroke="#00695c" stroke-width="1.7"/>
+<rect x="480" y="88" width="292" height="26" rx="7" fill="#e0f2f0" stroke="#00695c" stroke-width="1.7"/>
+<text x="553.0" y="106" font-size="13" fill="#00695c" text-anchor="middle" font-weight="700">empleat</text>
+<text x="699.0" y="106" font-size="13" fill="#00695c" text-anchor="middle" font-weight="700">departament</text>
+<text x="553.0" y="134" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Marta</text>
+<text x="699.0" y="134" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Vendes</text>
+<text x="553.0" y="160" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Joan</text>
+<text x="699.0" y="160" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Suport</text>
+<text x="626.0" y="220" font-size="14" fill="#a34700" text-anchor="middle" font-weight="700">LEFT JOIN</text>
+<rect x="480" y="228" width="292" height="106" rx="7" fill="#ffffff" stroke="#a34700" stroke-width="1.7"/>
+<rect x="480" y="228" width="292" height="26" rx="7" fill="#fdeedd" stroke="#a34700" stroke-width="1.7"/>
+<text x="553.0" y="246" font-size="13" fill="#a34700" text-anchor="middle" font-weight="700">empleat</text>
+<text x="699.0" y="246" font-size="13" fill="#a34700" text-anchor="middle" font-weight="700">departament</text>
+<text x="553.0" y="274" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Marta</text>
+<text x="699.0" y="274" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Vendes</text>
+<text x="553.0" y="300" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Joan</text>
+<text x="699.0" y="300" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Suport</text>
+<text x="553.0" y="326" font-size="13.5" fill="#17313a" text-anchor="middle" font-weight="400">Iris</text>
+<text x="699.0" y="326" font-size="13.5" fill="#b3261e" text-anchor="middle" font-weight="700">NULL</text>
+<polyline points="414,140 474,128" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<polyline points="414,156 474,266" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<text x="28" y="232" font-size="15" fill="#00695c" text-anchor="start" font-weight="700">JOIN: només els que tenen parella.</text>
+<text x="28" y="254" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">La Iris no surt, i ningú no avisa.</text>
+<text x="28" y="292" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">LEFT JOIN: tots els de l&#x27;esquerra.</text>
+<text x="28" y="314" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">La Iris surt, amb un forat.</text>
+<rect x="28" y="350" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="374" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">«Legal» no surt a cap dels dos: és a la dreta i no té ningú. Amb RIGHT o FULL JOIN sí que hi seria.</text>
+<text x="44" y="396" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Una condició sobre la taula de la dreta va a l&#x27;ON. Si va al WHERE, el LEFT JOIN es torna un JOIN.</text>
+</svg>

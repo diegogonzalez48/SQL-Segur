@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Tornar just abans de l&#x27;error</title>
+<desc id="d">Còpia base a les dues, registres WAL arxivats durant el matí i un DELETE a les 11:42:08. Es restaura la còpia i es refan els canvis fins a les 11:42:07.</desc>
+<defs><marker id="f17313a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17313a"/></marker></defs>
+<rect x="1" y="1" width="798" height="338" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Tornar just abans de l&#x27;error</text>
+<polyline points="40,150 768,150" fill="none" stroke="#17313a" stroke-width="3" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<path d="M55.0 85.0v34.0a35.0 8 0 0 0 70 0v-34.0" fill="#e3eefa" stroke="#0b57a4" stroke-width="2"/><ellipse cx="90" cy="85.0" rx="35.0" ry="8" fill="#ffffff" stroke="#0b57a4" stroke-width="2"/>
+<text x="90" y="178" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">02:00</text>
+<text x="90" y="197" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">còpia base</text>
+<circle cx="90" cy="150" r="7" fill="#0b57a4"/>
+<rect x="150" y="84" width="62" height="40" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="181" y="109" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">WAL</text>
+<rect x="220" y="84" width="62" height="40" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="251" y="109" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">WAL</text>
+<rect x="290" y="84" width="62" height="40" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="321" y="109" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">WAL</text>
+<rect x="360" y="84" width="62" height="40" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="391" y="109" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">WAL</text>
+<rect x="430" y="84" width="62" height="40" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="461" y="109" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">WAL</text>
+<rect x="500" y="84" width="62" height="40" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="531" y="109" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">WAL</text>
+<text x="360" y="178" font-size="14" fill="#00695c" text-anchor="middle" font-weight="600">cada canvi, apuntat i arxivat</text>
+<polyline points="576,66 576,168" fill="none" stroke="#00695c" stroke-width="3.4" stroke-linejoin="round"/>
+<text x="568" y="204" font-size="14" fill="#00695c" text-anchor="end" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">11:42:07</text>
+<text x="568" y="222" font-size="13" fill="#00695c" text-anchor="end" font-weight="600" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">recovery_target_time</text>
+<circle cx="604" cy="150" r="13" fill="#b3261e"/><path d="M599 145l10 10m0-10l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<text x="596" y="190" font-size="14" fill="#b3261e" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">11:42:08</text>
+<text x="596" y="208" font-size="13" fill="#b3261e" text-anchor="start" font-weight="600">DELETE sense WHERE</text>
+<rect x="28" y="244" width="744" height="84" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="268" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Es restaura la còpia i es tornen a fer els canvis, un per un, fins al segon d&#x27;abans.</text>
+<text x="44" y="290" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Calen tots els WAL des de la còpia: si en falta un, s&#x27;acaba allà.</text>
+<text x="44" y="312" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Es fa en un altre servidor: el que s&#x27;ha espatllat no es toca fins que l&#x27;altre funciona.</text>
+</svg>

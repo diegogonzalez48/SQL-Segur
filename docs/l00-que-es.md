@@ -69,12 +69,7 @@ Si ho trenques: `python3 demos/demo.py --carrega` deixa la base com al principi.
 | `tiquets` | 9 incidències | `id`, `empleat_id`, `assumpte`, `prioritat`, `estat`, `creat_el`, `tancat_el` | Qui l'ha obert |
 | `accessos` | 12 inicis de sessió | `id`, `usuari`, `ip`, `moment`, `resultat` | Cap |
 
-```text
- departaments ──< empleats >── cap (un altre empleat)
-                     │
-                     ├──< equips
-                     └──< tiquets             ──<  vol dir «un a molts»
-```
+[![Departaments, empleats, equips i tiquets, i la taula accessos a part](assets/images/esquema-empresa.svg){ width="800" loading=lazy }](assets/images/esquema-empresa.svg)
 
 `accessos` no està lligada a `empleats` a propòsit: hi ha intents amb usuaris que no existeixen.
 
